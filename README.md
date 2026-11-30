@@ -1,4 +1,4 @@
-# CoAkka Runtime Go 3.2.1
+# CoAkka Runtime Go 3.3.1
 
 ![CoAkka](https://raw.githubusercontent.com/phuong-tran/coakka-samples/main/docs/common/assets/brand/coakka-logo.png)
 
@@ -7,9 +7,9 @@ runtime, request/reply, deadletter, File and Stream contracts with the other
 CoAkka connectors.
 
 This connector uses module `github.com/phuong-tran/coakka-runtime-go/v3`,
-version `v3.2.1`. The first two numbers identify the bundled Core generation
-(3.2); the last number identifies the Go connector revision (1). The package
-includes Core build `f9e5a632d` (ABI 1) and retains the public 3.0.0 API.
+version `v3.3.1`. The first two numbers identify the bundled Core generation
+(3.3); the last number identifies the Go connector revision (1). The package
+includes Core build `16bdd692faf918d1a959c073ad20318392659f4b` (ABI 1) and retains the public 3.0.0 API.
 
 ## Module and build requirements
 
@@ -23,13 +23,13 @@ For the public File Lane API and delivery contract, see the
 For registry availability, see [Current Packages](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/current-packages.md). Install this version with:
 
 ```sh
-go get github.com/phuong-tran/coakka-runtime-go/v3@v3.2.1
+go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1
 ```
 
 The compatibility floor is Go1.22.12 for macOS ARM64, Linux ARM64/x64 and
 Windows x64. Native Windows ARM64 uses its separately qualified Go1.25.5/cgo
 profile. A build on another architecture does not prove execution there.
-The selected native images target macOS13 ARM64, Linux ARM64 glibc2.35,
+The selected native images target macOS13 ARM64, Linux ARM64 glibc2.36,
 Linux x64 glibc2.36, Windows x64 and Windows11 ARM64; exact matching execution
 and minimum-OS results are recorded in the package qualification record.
 

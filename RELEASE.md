@@ -1,11 +1,13 @@
-# Verifying Go connector 3.2.1
+# Verifying Go connector 3.3.1
 
-The tag `v3.2.1` identifies `github.com/phuong-tran/coakka-runtime-go/v3`
-with bundled Core 3.2, build `f9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45`,
-ABI 1. Go verifies the module with its checksum database.
+The private candidate for the future tag `v3.3.1` identifies `github.com/phuong-tran/coakka-runtime-go/v3`
+with bundled Core 3.3, build `16bdd692faf918d1a959c073ad20318392659f4b`,
+ABI 1. Publication is closed until every mandatory connector gate passes and
+the owner authorizes the coordinated release. Once released, Go verifies the
+module with its checksum database.
 
 ```sh
-go mod download -json github.com/phuong-tran/coakka-runtime-go/v3@v3.2.1
+go mod download -json github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1
 ```
 
 From the tagged checkout, or from the extracted release archive, verify

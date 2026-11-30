@@ -69,10 +69,14 @@ const char *coakka_v2_route_flag_name(uint32_t flag);
 /** Returns a stable diagnostic name for one endpoint flag bit. */
 const char *coakka_v2_endpoint_flag_name(uint32_t flag);
 
-/** Formats a bitset of runtime feature flags into caller-provided storage. */
+/** Formats feature flags into caller storage; no buffer is retained.
+ * Returns the full text length excluding NUL, even when truncated. NULL/0 may
+ * be used to query the length. A non-NULL buffer with nonzero capacity is
+ * always NUL-terminated; at most buf_len bytes are written. */
 size_t coakka_v2_format_runtime_feature_flags(uint32_t flags, char *buf, size_t buf_len);
 
-/** Formats a bitset of health flags into caller-provided storage. */
+/** Formats health flags with the same length/truncation/NUL contract as
+ * format_runtime_feature_flags. The caller owns all output storage. */
 size_t coakka_v2_format_health_flags(uint32_t flags, char *buf, size_t buf_len);
 
 #ifdef __cplusplus

@@ -82,7 +82,14 @@ typedef struct coakka_v2_client_raw_reply_spec_t {
 } coakka_v2_client_raw_reply_spec_t;
 
 /**
- * Creates connector-side ask state over an already-created runtime host.
+ * Creates a caller-owned Core ask client over an already-created runtime host.
+ *
+ * The returned client borrows the runtime and the exported descriptors; neither
+ * ownership transfers. Destroy the client before destroying the runtime or
+ * closing its borrowed descriptors. Destruction joins its readers and retires
+ * attachments; calls using the client must have quiesced first. Host calls on
+ * each ticket must be serialized. A completed ticket retains its result owner
+ * independently of client/runtime lifetime until consumption, cancel or destroy.
  *
  * The host handles span must include response_read_fd, deadletter_read_fd, and
  * delivered_request_read_fd; older spans fail closed instead of reading beyond
@@ -115,7 +122,8 @@ coakka_v2_status_t coakka_v2_ask_client_create_ex(
     const coakka_v2_host_handles_t *handles,
     coakka_v2_ask_client_t **out_client);
 
-/** Destroys the ask client and releases connector-side matching state. */
+/** Joins and destroys the Core ask client; borrowed host fds are not closed.
+ * NULL is a no-op. Already completed ticket results remain ticket-owned. */
 void coakka_v2_ask_client_destroy(coakka_v2_ask_client_t *client);
 
 /**

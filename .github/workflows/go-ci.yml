@@ -69,11 +69,11 @@ jobs:
           from pathlib import Path
           import hashlib
           expected = {
-              "native/linux-aarch64/libcoakka_runtime_v2.so": "c78b08f0b4cd62e9fb7276ffdb7cb95d8fd9a46ce327600ba45e85c5d4fe2d55",
-              "native/linux-x86_64/libcoakka_runtime_v2.so": "666f6e00c63b0b24414d515e1365281ac1e59084871f3a7e7d2c5551383c68d6",
-              "native/macos-aarch64/libcoakka_runtime_v2.dylib": "c05e2be0be725e0868e7ebf7387319b040da84794d22b6c1d50e506164dadbfa",
-              "native/windows-aarch64/libcoakka_runtime_v2.dll": "d7fcb3a3c17e722cdb2bec5696fd7bd4bf75526bb24e8e41784390b4c18145fe",
-              "native/windows-x86_64/libcoakka_runtime_v2.dll": "5418962956871fc82cc830b3614163941970bfb656df96436e03f0a777ac514c",
+              "native/linux-aarch64/libcoakka_runtime_v2.so": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+              "native/linux-x86_64/libcoakka_runtime_v2.so": "0af4847dccd278cce04223a04395250e6707947638783532cbec0ea5b7539cdf",
+              "native/macos-aarch64/libcoakka_runtime_v2.dylib": "e54ec1ace0c74a2d82f1f58b9dac8f5213955236d1029e48d5df28a0b74e7021",
+              "native/windows-aarch64/libcoakka_runtime_v2.dll": "70ce99d8933bb167f451ea08d75ad8fae3967488e63398d83b50c81d96b63344",
+              "native/windows-x86_64/libcoakka_runtime_v2.dll": "308ba485152288fbe722db0fdc74fb71c9b807fa0e0edfb3e1fd2818b8621aa8",
           }
           actual = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in Path("native").rglob("*") if p.is_file()}

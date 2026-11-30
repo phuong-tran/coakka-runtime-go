@@ -1,5 +1,14 @@
 # Go Release Notes
 
+## 3.3.1 candidate
+
+Adopts Core 3.3, build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1,
+with all five full-feature native images including TLS/mTLS, File Lane and
+Stream Lane. Linux profiles require glibc2.36. The Go API, Core-owned defaults
+and request processing remain unchanged. Lane creation pins nested security
+records through the synchronous cgo call, including native refusal.
+Qualification and publication remain separate gates.
+
 ## 3.2.1
 
 This version uses Runtime Core 3.2, commit `f9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45`,

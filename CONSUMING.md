@@ -1,12 +1,12 @@
-# Consuming CoAkka Runtime Go 3.2.1
+# Consuming CoAkka Runtime Go 3.3.1
 
 Install the module from your application directory:
 
 ```sh
-go get github.com/phuong-tran/coakka-runtime-go/v3@v3.2.1
+go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1
 ```
 
-Import `github.com/phuong-tran/coakka-runtime-go/v3`. Core 3.2 is included in
+Import `github.com/phuong-tran/coakka-runtime-go/v3`. Core 3.3 is included in
 the module and does not need a separate install.
 
 Build with CGO_ENABLED=1 and a C11 compiler. The four non-Windows-ARM profiles
@@ -15,7 +15,7 @@ with its matching ARM64 C compiler. Go packages have no external module
 dependencies. Toolchains and optional packaging helpers are build tools, not
 installed application dependencies.
 
-One exact Core 3.2/f9e5a632d image is embedded for the selected GOOS/GOARCH.
+One exact Core 3.3/16bdd692faf918d1a959c073ad20318392659f4b image is embedded for the selected GOOS/GOARCH.
 The five target closures are macOS ARM64, Linux ARM64/x64 and Windows ARM64/x64.
 Source presence or cross-compilation cannot establish another target's runtime
 support. See the [platform evidence](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/reference/runtime-package-platform-evidence.md) for the qualified targets.
