@@ -145,6 +145,8 @@ typedef struct coakka_v2_file_lane_owned_config_t {
  * Receiver-side authorization prepared by the host after its control-plane
  * policy accepts a file offer. The lane copies every string and digest.
  * destination_path is local-only and is never sent over the wire.
+ * expected_size must be nonzero and within the lane's maximum file size;
+ * File Lane v1 does not admit empty transfers.
  */
 typedef struct coakka_v2_file_receive_spec_t {
   size_t struct_size;
@@ -159,7 +161,8 @@ typedef struct coakka_v2_file_receive_spec_t {
  * Sender-side file job. The lane copies all strings and opens source_path
  * before returning. expected_sha256 is checked against that retained source
  * handle before network delivery. The host must not mutate the opened file in
- * place during the transfer.
+ * place during the transfer. expected_size must be nonzero and within the
+ * lane's maximum file size; zero returns COAKKA_V2_ERR_INVALID_ARG.
  */
 typedef struct coakka_v2_file_send_spec_t {
   size_t struct_size;
@@ -435,6 +438,8 @@ coakka_v2_file_lane_get_stats(coakka_v2_file_lane_t *lane,
 /**
  * Computes the digest and size used by prepare/send contracts. The path is
  * borrowed only for the call. Both outputs are written only on success.
+ * Hashing an empty file is supported independently of nonempty transfer
+ * admission.
  *
  * @param path Borrowed NUL-terminated local file path.
  * @param out_sha256 Caller-owned 32-byte digest output.

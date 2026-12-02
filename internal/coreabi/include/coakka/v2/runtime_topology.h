@@ -22,8 +22,8 @@ extern "C" {
 typedef struct coakka_v2_runtime_topology_snapshot_t {
     uint32_t snapshot_present;
     uint64_t applied_generation;
-    const char *southbound_bind_host;
-    uint16_t southbound_bind_port;
+    const char *transport_bind_host;
+    uint16_t transport_bind_port;
     size_t route_count;
     const coakka_v2_route_t *routes;
 } coakka_v2_runtime_topology_snapshot_t;

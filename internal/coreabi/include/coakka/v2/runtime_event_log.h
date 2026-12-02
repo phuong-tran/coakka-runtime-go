@@ -17,6 +17,11 @@ extern "C" {
  * event/category enums, but this contract is pull-based; no monitor fd ever
  * emits serialized event records.
  *
+ * If `event_sequence` reaches UINT64_MAX, the log retains its final bounded
+ * history and stops recording new events for this runtime instance. Runtime
+ * request processing and terminal accounting continue normally. Sequence IDs
+ * never wrap or restart within the instance; existing cursors remain valid.
+ *
  * `code` and `value` are event-specific scalar details. Today the runtime uses
  * `code` for status-style reasons such as `CONTROL_REJECTED`, queue-reject
  * detail on `QUEUE_REJECTED`, or the forwarded terminal deadletter reason on
