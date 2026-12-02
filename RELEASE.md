@@ -1,18 +1,23 @@
-# Verifying Go connector 3.2.1
+# Verify CoAkka Runtime Go 3.3.1
 
-The tag `v3.2.1` identifies `github.com/phuong-tran/coakka-runtime-go/v3`
-with bundled Core 3.2, build `f9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45`,
-ABI 1. Go verifies the module with its checksum database.
+The Git tag `v3.3.1` identifies version 3.3.1 of the Go module
+`github.com/phuong-tran/coakka-runtime-go/v3`. It includes Core 3.3,
+build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1.
+
+Download the exact module with the Go toolchain and inspect its identity.
 
 ```sh
-go mod download -json github.com/phuong-tran/coakka-runtime-go/v3@v3.2.1
+go mod download -json github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1
 ```
 
-From the tagged checkout, or from the extracted release archive, verify
-the package inventory with `sha256sum -c SHA256SUMS` (or
-`shasum -a 256 -c SHA256SUMS` on macOS). The GitHub release also supplies
-a SHA-256 file for the attached archive.
+Check the returned `Path` and `Version`. The `Sum` and `GoModSum` fields
+identify the module contents and its `go.mod`. A default Go installation checks
+these hashes against the public Go checksum database.
 
-See the [consumer guide](CONSUMING.md) for prerequisites and the
-[package ledger](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/current-packages.md)
-for the current release.
+From the tagged checkout or extracted source archive, verify the file
+inventory with `sha256sum -c SHA256SUMS` on Linux or
+`shasum -a 256 -c SHA256SUMS` on macOS.
+
+See the [consumer guide](CONSUMING.md) for prerequisites and
+[Current packages](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/current-packages.md)
+for the project's package ledger.

@@ -243,6 +243,7 @@ func (b *nativeBindings) createFileLane(config FileLaneConfig) (nativeFileLane, 
 	bindHost := C.CString(config.BindHost)
 	defer C.free(unsafe.Pointer(bindHost))
 	var security *C.coakka_v2_file_lane_security_config_t
+	var securityPin runtime.Pinner
 	var securityValue C.coakka_v2_file_lane_security_config_t
 	var securityStrings []*C.char
 	if config.Security != nil {
@@ -260,6 +261,10 @@ func (b *nativeBindings) createFileLane(config FileLaneConfig) (nativeFileLane, 
 			credential_generation: C.uint64_t(config.Security.CredentialGeneration), credential_id: securityStrings[0],
 			ca_certificate_file: securityStrings[1], identity_certificate_file: securityStrings[2], private_key_file: securityStrings[3],
 		}
+		// Core copies this record synchronously; cgo requires its nested
+		// Go address to remain pinned until create returns, including refusal.
+		securityPin.Pin(&securityValue)
+		defer securityPin.Unpin()
 		security = &securityValue
 	}
 	native := C.coakka_v2_file_lane_config_t{
@@ -291,6 +296,7 @@ func (b *nativeBindings) createOwnedFileLane(config FileLaneConfig, owner LaneOw
 	defer C.free(unsafe.Pointer(ownerID))
 	defer C.free(unsafe.Pointer(advertisedHost))
 	var security *C.coakka_v2_file_lane_security_config_t
+	var securityPin runtime.Pinner
 	var nativeSecurity C.coakka_v2_file_lane_security_config_t
 	var securityStrings []*C.char
 	if config.Security != nil {
@@ -307,6 +313,10 @@ func (b *nativeBindings) createOwnedFileLane(config FileLaneConfig, owner LaneOw
 			credential_generation: C.uint64_t(config.Security.CredentialGeneration), credential_id: securityStrings[0],
 			ca_certificate_file: securityStrings[1], identity_certificate_file: securityStrings[2], private_key_file: securityStrings[3],
 		}
+		// Core copies this record synchronously; cgo requires its nested
+		// Go address to remain pinned until create returns, including refusal.
+		securityPin.Pin(&nativeSecurity)
+		defer securityPin.Unpin()
 		security = &nativeSecurity
 	}
 	nativeLane := C.coakka_v2_file_lane_config_t{
@@ -472,8 +482,8 @@ func (b *nativeBindings) readRuntimeInfo() (RuntimeInfoSnapshot, error) {
 		FeatureFlags:      uint32(info.feature_flags),
 		RuntimeVersion:    cString(info.runtime_version),
 		GitCommit:         cString(info.git_commit),
-		TransportProvider: cString(info.southbound_backend),
-		AllocatorProvider: cString(info.allocator_backend),
+		TransportProvider: cString(info.transport_provider),
+		AllocatorProvider: cString(info.allocator_provider),
 		DocsHint:          cString(info.docs_hint),
 	}, nil
 }
@@ -997,8 +1007,8 @@ func (b *nativeBindings) getConfig(runtime nativeRuntime) (RuntimeConfigSnapshot
 		SnapshotPresent:                          config.snapshot_present != 0,
 		AppliedGeneration:                        uint64(config.applied_generation),
 		RouteCount:                               uint64(config.route_count),
-		TransportBindHost:                        cString(config.southbound_bind_host),
-		TransportBindPort:                        uint16(config.southbound_bind_port),
+		TransportBindHost:                        cString(config.transport_bind_host),
+		TransportBindPort:                        uint16(config.transport_bind_port),
 		EffectiveIngressOverloadMode:             uint32(config.effective_ingress_overload_mode),
 		EffectiveLocalDeliveryOverloadMode:       uint32(config.effective_local_delivery_overload_mode),
 		EffectiveRemoteOutboundOverloadMode:      uint32(config.effective_remote_outbound_overload_mode),

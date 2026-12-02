@@ -401,7 +401,8 @@ coakka_v2_stream_lane_t *
 coakka_v2_stream_lane_create(const coakka_v2_stream_lane_config_t *config);
 
 /**
- * Creates a stopped lane and writes caller-owned output only on success.
+ * Status-returning factory. A valid out_lane slot is cleared before validation.
+ * On success, the caller owns *out_lane and must destroy it after stop.
  *
  * @param config Borrowed configuration copied before this call returns.
  * @param out_lane Receives the owned stopped lane on success or NULL on failure.
@@ -507,8 +508,8 @@ coakka_v2_status_t coakka_v2_stream_lane_prepare_publish_grant(
     coakka_v2_stream_publish_grant_t *out_grant);
 
 /**
- * Queues one outbound subscriber job. Queue admission is bounded and may
- * return QUEUE_FULL without retaining the job.
+ * Queues one outbound subscriber job. Queue or retained-record capacity
+ * exhaustion returns COAKKA_V2_ERR_WOULD_BLOCK without retaining the job.
  *
  * @param lane Borrowed started subscriber-capable lane.
  * @param spec Borrowed spec; strings are copied and callback context retained.
@@ -584,7 +585,9 @@ coakka_v2_status_t coakka_v2_stream_lane_wait_pressure(
 /**
  * Requests cooperative cancellation. Queued/prepared records transition
  * synchronously; active callbacks and I/O observe the request asynchronously.
- * Wait for a terminal snapshot before releasing callback state or forgetting.
+ * Cancellation does not end the callback-context borrowing contract. Wait for
+ * terminal state, then successfully forget the record (or destroy the stopped
+ * lane) before releasing that context.
  *
  * @param lane Borrowed lane retaining the record.
  * @param session_id Borrowed NUL-terminated application session ID.

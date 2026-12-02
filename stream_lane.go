@@ -9,6 +9,7 @@ import "C"
 import (
 	"errors"
 	"fmt"
+	"runtime"
 	"runtime/cgo"
 	"sync"
 	"unsafe"
@@ -432,6 +433,7 @@ func (b *nativeBindings) createStreamLane(config StreamLaneConfig) (nativeStream
 	bind := C.CString(config.BindHost)
 	defer C.free(unsafe.Pointer(bind))
 	var security *C.coakka_v2_stream_lane_security_config_t
+	var securityPin runtime.Pinner
 	var nativeSecurity C.coakka_v2_stream_lane_security_config_t
 	var values []*C.char
 	if config.Security != nil {
@@ -448,6 +450,10 @@ func (b *nativeBindings) createStreamLane(config StreamLaneConfig) (nativeStream
 			credential_generation: C.uint64_t(config.Security.CredentialGeneration), credential_id: values[0],
 			ca_certificate_file: values[1], identity_certificate_file: values[2], private_key_file: values[3],
 		}
+		// Core copies this record synchronously; cgo requires its nested
+		// Go address to remain pinned until create returns, including refusal.
+		securityPin.Pin(&nativeSecurity)
+		defer securityPin.Unpin()
 		security = &nativeSecurity
 	}
 	native := C.coakka_v2_stream_lane_config_t{
@@ -482,6 +488,7 @@ func (b *nativeBindings) createOwnedStreamLane(config StreamLaneConfig, owner La
 	defer C.free(unsafe.Pointer(ownerID))
 	defer C.free(unsafe.Pointer(advertisedHost))
 	var security *C.coakka_v2_stream_lane_security_config_t
+	var securityPin runtime.Pinner
 	var nativeSecurity C.coakka_v2_stream_lane_security_config_t
 	var values []*C.char
 	if config.Security != nil {
@@ -498,6 +505,10 @@ func (b *nativeBindings) createOwnedStreamLane(config StreamLaneConfig, owner La
 			credential_generation: C.uint64_t(config.Security.CredentialGeneration), credential_id: values[0],
 			ca_certificate_file: values[1], identity_certificate_file: values[2], private_key_file: values[3],
 		}
+		// Core copies this record synchronously; cgo requires its nested
+		// Go address to remain pinned until create returns, including refusal.
+		securityPin.Pin(&nativeSecurity)
+		defer securityPin.Unpin()
 		security = &nativeSecurity
 	}
 	nativeLane := C.coakka_v2_stream_lane_config_t{

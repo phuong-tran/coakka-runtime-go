@@ -6,50 +6,34 @@ capability, validation, or edition behavior.
 
 ## Startup Contract
 
-The unpublished ca7 native-client source uses Core's constructor-owned
-connection intent. Omission means AUTO and Core-reported multiplexing; it does
-not mean PerExchange. `Monitor:nil` preserves omission/OFF, while a non-nil
-`RuntimeMonitorOptions` preserves explicit false/true. Inspect the accepted
-startup snapshot; do not reconstruct it from builder inputs. This source train
-is not promoted by the historical module/package instructions below.
+Set `Network`, `ConnectionStrategy`, `Security` and `Monitor` on
+`ConnectorStartSpec` (or `ConnectorConfig`). Core accepts the connection
+intent during construction. With those fields omitted, Core selects embedded
+networking, AUTO execution, multiplexed TCP connections, plaintext security
+and monitoring off. A non-nil `RuntimeMonitorOptions` submits an explicit
+monitoring setting.
 
-In this source API, `StartupConfig()` returns accepted Core state plus error;
-there is no synthetic `StartupTCPConnectionResult()`. Inspection APIs expose
-errors, and independent hosts are permitted by Core. The API/default tables
-below describe the released historical module, not an extra compatibility
-branch in the new source. Managed API migration and private package verification
-must finish before selecting a new module coordinate.
+The connector applies any network and security settings before activating
+routes and starting the host. If setup fails, the connector returns the error
+and releases the native resources acquired for that host. A refused security
+setting returns a `RuntimeTCPSecurityApplyError` with Core's result.
+Independent hosts can run in the same process. Each owns its configuration,
+handlers and lifecycle.
 
-Set `Network`, `ConnectionStrategy`, and `Security` on `ConnectorStartSpec` or
-`ConnectorConfig`. The connector creates the native runtime, applies the
-network options and selected transport policy in `CREATED`, exports host
-handles, applies the initial route snapshot, then starts the runtime. A
-rejected startup apply destroys the handle. Transport-policy errors retain the
-structured native result.
-
-Omit both pointers to preserve runtime defaults. Query capabilities before
-selecting an optional mode.
+Use `StartupConfig()` for accepted startup settings, `NetworkConfig()` for
+listener policy and endpoints, and `RuntimeCapabilities()` for the effective
+capabilities of the loaded Core. Each inspection returns a snapshot and an
+error. For example, this function starts a host using Core's defaults. Its
+caller owns the returned host and must close it.
 
 ```go
-capabilities, err := coakka.ReadRuntimeCapabilities(runtimeLibrary)
-if err != nil {
-	return err
+func startOrders() (*coakka.RuntimeHost, error) {
+	return coakka.StartRuntimeHost(coakka.ConnectorStartSpec{
+		SystemName: "orders",
+		NodeID:     "orders-1",
+		Routes:     []coakka.RouteSpec{coakka.LocalRouteDefault("orders.create")},
+	}, "")
 }
-mode := coakka.RuntimeTCPConnectionPerExchange
-if capabilities.Supports(coakka.RuntimeCapabilityTCPBoundedPool) {
-	mode = coakka.RuntimeTCPConnectionBoundedPool
-}
-
-host, err := coakka.StartRuntimeHost(coakka.ConnectorStartSpec{
-	SystemName: "orders",
-	NodeID:     "orders-1",
-	Routes:     []coakka.RouteSpec{coakka.LocalRouteDefault("orders.create")},
-	Network:    coakka.EmbeddedNetwork(),
-	ConnectionStrategy: &coakka.RuntimeTCPConnectionStrategySpec{Mode: mode},
-	Security: &coakka.RuntimeTCPSecuritySpec{
-		Mode: coakka.RuntimeTCPSecurityPlaintext,
-	},
-}, runtimeLibrary)
 ```
 
 ## Network Participation
@@ -58,42 +42,44 @@ host, err := coakka.StartRuntimeHost(coakka.ConnectorStartSpec{
 
 | Constructor | Listener behavior | Required addresses |
 | --- | --- | --- |
-| `EmbeddedNetwork()` | Opens no runtime network listener. This is also the zero-value default. | None; local routes use port `0`. |
+| `EmbeddedNetwork()` | Explicitly selects an embedded host with no network listener. Omission lets Core select the same mode. | None; local routes use port `0`. |
 | `OutboundOnlyNetwork()` | Opens no listener but allows outbound runtime connections to remote network nodes. | None on the local process. |
-| `NetworkNode(bindHost, bindPort, advertiseHost, advertisePort)` | Binds a runtime listener and advertises a reachable endpoint. | Bind and advertise host/port are required; a zero advertise port inherits the bind port. |
+| `NetworkNode(bindHost, bindPort, advertiseHost, advertisePort)` | Binds a runtime listener and advertises a reachable endpoint. | Supply a bind host, a reachable advertise host and two nonzero ports. |
 
 Use a network node only when another process or machine must connect to this
 runtime. Bind may use an interface wildcard, but advertise must be a concrete
-host reachable by peers. The connector rejects missing addresses, wildcard
-advertise hosts, listener fields on non-listening modes, and unknown modes
-before creating a live host. Native bind failure fails startup closed.
+host reachable by peers. Core checks the network mode and its endpoints. It rejects an invalid
+mode, a wildcard advertise host, a zero node port or listener fields on a
+non-listening mode. The Go boundary checks that strings can cross the C ABI.
+A failed bind aborts startup.
 
 ```go
-host, err := coakka.StartRuntimeHost(coakka.ConnectorStartSpec{
-	SystemName: "orders",
-	NodeID:     "orders-edge-1",
-	Routes:     []coakka.RouteSpec{coakka.LocalRouteDefault("orders.create")},
-	Network:    coakka.NetworkNode("0.0.0.0", 19102, "10.20.0.15", 19102),
-}, runtimeLibrary)
+func startOrdersNode() (*coakka.RuntimeHost, error) {
+	return coakka.StartRuntimeHost(coakka.ConnectorStartSpec{
+		SystemName: "orders",
+		NodeID:     "orders-edge-1",
+		Routes:     []coakka.RouteSpec{coakka.LocalRouteDefault("orders.create")},
+		Network:    coakka.NetworkNode("0.0.0.0", 19102, "10.20.0.15", 19102),
+	}, "")
+}
 ```
 
-Do not add a listener merely because application code and the runtime are in
-the same process. See the canonical
-[runtime network modes](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/reference/runtime-network-modes.md)
-guide for embedded, outbound-only, and cross-process deployment shapes.
+See the [runtime network modes guide](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/reference/runtime-network-modes.md)
+for embedded, outbound-only and cross-process deployment.
 
 ## Public Functions
 
-| Function | Purpose and parameters | Default/result | Ownership, thread safety, blocking, lifecycle, atomicity, errors, edition |
+| Function | Purpose | Result | Lifecycle and errors |
 | --- | --- | --- | --- |
-| `ReadRuntimeCapabilities(runtimeLibPath)` | Resolve/load one runtime library and read compiled, entitled, and effective capability bits. Empty path follows normal resolver order. | Copied `RuntimeCapabilitiesSnapshot`. | Synchronous and process-safe. The first loaded runtime-library identity remains loaded for process lifetime; a different later path is rejected. Available in all editions. |
+| `ReadRuntimeCapabilities(runtimeLibPath)` | Resolve/load one runtime library and read compiled, entitled, and effective capability bits. Pass an empty path and leave `COAKKA_RUNTIME_LIB` unset to inspect the bundled Core. | Copied `RuntimeCapabilitiesSnapshot`. | Synchronous and process-safe. The first loaded runtime-library identity remains loaded for process lifetime; a different later path is rejected. |
 | `capabilities.Supports(bits)` | Require every requested bit to be effective. | Boolean; the empty bit set is supported. | Pure copied-value operation, thread-safe and non-blocking. It never infers capability from edition/package name. |
 | `EmbeddedNetwork()` / `OutboundOnlyNetwork()` / `NetworkNode(...)` | Select listener ownership before runtime start. | Zero value is embedded; only a network node accepts bind/advertise fields. | Validation is synchronous. Network options are immutable after start; apply or bind failure releases the runtime handle. |
-| `StartRuntimeHost(startSpec, runtimeLibPath)` / `StartConnectorOrchestrator(...)` | Own the single active process runtime. Network and optional transport specs live on `startSpec`. | Omitted network mode is embedded; omitted transport policy preserves native defaults. | Applies before start. Credential file loading can block. Rejection releases the runtime handle; transport-policy rejection returns a typed error with active state. One active host per process. |
+| `StartRuntimeHost(startSpec, runtimeLibPath)` / `StartConnectorOrchestrator(...)` | Start an independent runtime host. Network and optional transport specs live on `startSpec`. | Omitted network mode is embedded; omitted transport policy preserves native defaults. | Startup can block on credential files or network setup. Failure releases acquired resources. Close each successful host. |
 | `host.RuntimeCapabilities()` | Read capability truth through the host's loaded binding. | Copied snapshot plus bridge error. | Serialized with transport apply/close; valid only while open. |
 | `host.TCPConnectionConfig()` | Read effective mode, tuning values, and explicit/default provenance. | Copied `RuntimeTCPConnectionConfigSnapshot`. | Serialized with apply/close, synchronous, open-host only. Availability of modes/tuning follows capabilities. |
 | `host.TCPSecurityInfo()` | Read active non-secret mode, generation, credential ID, protocol/verification metadata, validity, and fingerprint. | Copied `RuntimeTCPSecurityInfoSnapshot`. | Excludes paths, PEM, keys, tokens, and raw diagnostics. Serialized with apply/close. TLS fields depend on effective capabilities. |
-| `host.StartupTCPConnectionResult()` | Inspect explicit startup connection apply. | `(result, false)` when no spec was selected. | Copied value, non-blocking, valid after close. |
+| `host.StartupConfig()` | Read Core's accepted startup values, including the connection strategy, monitor and defaulted groups. | Copied `RuntimeStartupConfigSnapshot` and error. | Call on an open host and check the error before reading the snapshot. |
+| `host.NetworkConfig()` | Inspect accepted listener policy and endpoints. | Copied `RuntimeNetworkSnapshot` and error. | `ExplicitPolicy` distinguishes an explicit network mode from Core's default. |
 | `host.StartupTCPSecurityResult()` | Inspect explicit startup security apply. | `(result, false)` when no spec was selected. | Copied non-secret value, non-blocking, valid after close. |
 | `host.ApplyTCPConnectionStrategy(spec)` | Attempt an apply and return the state remaining after it. Optional tuning uses pointer fields; nil means absent. | Structured result plus bridge/conversion error. Native policy rejection is a result, not a Go error. | Serialized and atomic. A started host normally returns `BadState` and preserves active config because connection mode is startup-only. |
 | `host.ApplyTCPSecurity(spec)` | Apply startup-shaped security or reload a strictly newer generation in the same live TLS/mTLS mode. | Structured result plus bridge/conversion error. | Credential strings are borrowed only for the synchronous call and freed afterward. Failed/stale reload preserves active generation. File I/O may block. TLS/mTLS/reload are capability-gated. |
@@ -111,7 +97,7 @@ endpoint.
 When the optional connection group is supplied, its
 `RuntimeTCPConnectionStrategySpec.Mode` zero value explicitly selects
 `PER_EXCHANGE`. Omitting the whole group instead asks Core for its current
-`MULTIPLEXING` default; the connector does not turn omission into a zero-value
+`MULTIPLEXED` default; the connector does not turn omission into a zero-value
 spec. `MaxConnections`,
 `MaxRequestsPerConnection`, and `IdleTimeoutMillis` are pointers: nil omits the
 field; a non-nil zero is an explicit value that core validation may reject.
@@ -125,7 +111,7 @@ the Go/C boundary.
 
 See the canonical [connection strategy guide](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/reference/connection-strategies.md)
 for `PER_EXCHANGE`, `BOUNDED_POOL`, `PERSISTENT_SINGLE_FLIGHT`, and
-`MULTIPLEXING` behavior, defaults, edition matrix, and tuning availability.
+`MULTIPLEXED` behavior, defaults, edition matrix, and tuning availability.
 
 ## TLS Reload
 
@@ -156,9 +142,7 @@ immutable TLS context. It never returns secret paths or bytes through public
 snapshots.
 
 See the canonical [TLS/mTLS guide](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/reference/tls-and-mtls.md)
-for direct runtime TLS/mTLS without a service-mesh data plane, Kubernetes,
-controlled networks, LAN/edge, RPi, BeagleBone, bare metal, industrial Android,
-and rotation semantics.
+for deployment examples, credential requirements, rotation and handshake failures.
 
 ## Errors, Platforms, And Troubleshooting
 
@@ -167,9 +151,10 @@ code/field/range, runtime state, `Changed`, and the active snapshot. The dynamic
 runtime module remains loaded for process lifetime so native static registries
 are not torn down and registered twice across sequential host lifecycles.
 
-The module keeps and digest-verifies Windows x86-64, macOS ARM64, and Linux
-ARM64 native artifacts. Cross-compilation and payload presence are not execution
-evidence; exact connector and consumer evidence is reported per platform. Use
+The Go application embeds and verifies its target image on macOS ARM64,
+Linux ARM64 or x64, or Windows ARM64 or x64. All five images include TLS and
+mTLS. See the [build requirements](README.md#build-requirements) for the
+toolchain and operating system requirements. Use
 [common troubleshooting](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/operations/troubleshooting.md)
 for loader, OS/CPU, dependency, certificate, Gatekeeper, Authenticode, digest,
 and signing status. Publisher signing is currently absent.

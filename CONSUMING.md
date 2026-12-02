@@ -1,24 +1,21 @@
-# Consuming CoAkka Runtime Go 3.2.1
+# Consuming CoAkka Runtime Go 3.3.1
 
-Install the module from your application directory:
+From your application's module directory, install or upgrade the connector and
+check the module version selected by Go.
 
 ```sh
-go get github.com/phuong-tran/coakka-runtime-go/v3@v3.2.1
+go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1
+go list -m github.com/phuong-tran/coakka-runtime-go/v3
 ```
 
-Import `github.com/phuong-tran/coakka-runtime-go/v3`. Core 3.2 is included in
-the module and does not need a separate install.
+Import `github.com/phuong-tran/coakka-runtime-go/v3`. The Go toolchain embeds
+one Core 3.3 image for the selected `GOOS/GOARCH`. This module includes Core
+build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1.
 
-Build with CGO_ENABLED=1 and a C11 compiler. The four non-Windows-ARM profiles
-use Go1.22.12 as the compatibility floor; native Windows ARM64 uses Go1.25.5
-with its matching ARM64 C compiler. Go packages have no external module
-dependencies. Toolchains and optional packaging helpers are build tools, not
-installed application dependencies.
-
-One exact Core 3.2/f9e5a632d image is embedded for the selected GOOS/GOARCH.
-The five target closures are macOS ARM64, Linux ARM64/x64 and Windows ARM64/x64.
-Source presence or cross-compilation cannot establish another target's runtime
-support. See the [platform evidence](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/reference/runtime-package-platform-evidence.md) for the qualified targets.
+Build with `CGO_ENABLED=1` and a C11 compiler for the target. Use Go 1.22.12
+or newer on macOS 13 ARM64, Linux ARM64 or x64 with glibc 2.36, and Windows
+x64. Windows 11 ARM64 requires Go 1.25.5 or newer and a native ARM64 cgo
+compiler. The module has no external Go dependencies.
 
 Run the compiled app away from the module/build tree, without native-path
 overrides. The loader owns image extraction, integrity and its digest-addressed

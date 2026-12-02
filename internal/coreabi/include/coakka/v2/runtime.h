@@ -47,7 +47,7 @@ enum {
     COAKKA_V2_HEALTH_RUNTIME_STARTED = 1u << 1,
     COAKKA_V2_HEALTH_CONTROL_SNAPSHOT_PRESENT = 1u << 2,
     COAKKA_V2_HEALTH_DATAPLANE_READY = 1u << 3,
-    COAKKA_V2_HEALTH_SOUTHBOUND_PROBE_ONLY = 1u << 4,
+    COAKKA_V2_HEALTH_TRANSPORT_PROBE_ONLY = 1u << 4,
     COAKKA_V2_HEALTH_REMOTE_OUTBOUND_SATURATED = 1u << 5,
     COAKKA_V2_HEALTH_DRAINED_ROUTE_PRESENT = 1u << 6
 };
@@ -58,8 +58,8 @@ enum {
  * The caller owns all strings for the duration of coakka_v2_runtime_create().
  * The runtime copies the values it needs before the function returns.
  * queue_capacity is a requested bound, not an exact allocation contract: the
- * runtime rounds it to a power of two and clamps extreme values to an internal
- * production safety cap.
+ * runtime rounds it to a power of two, with a minimum effective capacity of
+ * two, and clamps extreme values to an internal production safety cap.
  */
 typedef struct coakka_v2_runtime_config_t {
     const char *system_name;
@@ -110,9 +110,12 @@ typedef struct coakka_v2_runtime_stats_t {
     uint64_t deadletter_count;
     uint64_t delivery_failed_count;
     uint64_t remote_transport_failed_count;
-    uint64_t southbound_submit_attempt_count;
-    uint64_t southbound_probe_connect_success_count;
-    uint64_t southbound_probe_connect_failure_count;
+    uint64_t transport_submit_attempt_count;
+    /* Socket/optional-TLS establishment outcomes, once per connection attempt.
+     * Ready reuse adds none; later capability or request failures do not alter
+     * the established result. A fallback connection is a separate attempt. */
+    uint64_t transport_probe_connect_success_count;
+    uint64_t transport_probe_connect_failure_count;
     size_t request_max_frame_size;
     /* Legacy adapter field; current runtimes report 0 (not applicable). */
     size_t local_dispatch_batch_limit;
@@ -313,11 +316,11 @@ typedef struct coakka_v2_runtime_info_t {
     uint32_t feature_flags;
     const char *runtime_version;
     const char *git_commit;
-    const char *southbound_backend;
-    const char *allocator_backend;
+    const char *transport_provider;
+    const char *allocator_provider;
     const char *docs_hint;
-    const char *remote_wire_profile;
-    uint32_t remote_wire_profile_version;
+    const char *transport_profile;
+    uint32_t transport_profile_version;
     uint32_t edition;
     const char *build_id;
 } coakka_v2_runtime_info_t;
@@ -357,8 +360,8 @@ typedef struct coakka_v2_runtime_config_view_t {
     uint32_t snapshot_present;
     uint64_t applied_generation;
     size_t route_count;
-    const char *southbound_bind_host;
-    uint16_t southbound_bind_port;
+    const char *transport_bind_host;
+    uint16_t transport_bind_port;
     uint32_t configured_ingress_overload_mode;
     uint32_t configured_local_delivery_overload_mode;
     uint32_t configured_remote_outbound_overload_mode;
@@ -388,15 +391,22 @@ coakka_v2_status_t coakka_v2_runtime_request_reader_create(
     coakka_v2_request_reader_t **out_reader);
 
 /** Reads one complete delivered request under one original monotonic deadline.
- * timeout_ms=0 is one nonblocking attempt. OK returns one owned opaque frame;
+ * timeout_ms=0 is one nonblocking attempt. OK returns one opaque frame lease;
  * WOULD_BLOCK is timeout/no data, CLOSED is a clean terminal, and IO includes
- * partial framed close or an unexpected wait/read failure. */
+ * partial framed close or an unexpected wait/read failure. Failure leaves
+ * out_frame NULL. Only one frame may be outstanding on a reader: release it
+ * before the next read. Reading while a frame is held returns BAD_STATE and
+ * preserves that frame. The handle is tied to its reader's lifetime; reader
+ * destruction invalidates it. Serialize frame access/release with read and
+ * reader destruction. */
 coakka_v2_status_t coakka_v2_request_reader_read(
     coakka_v2_request_reader_t *reader,
     uint32_t timeout_ms,
     coakka_v2_owned_frame_t **out_frame);
 
-/** Immutable frame bytes, valid until coakka_v2_owned_frame_release(). */
+/** Immutable frame bytes, valid until release or reader destruction.
+ * A later read may reuse a released handle; discard old aliases.
+ * No frame access or release is valid after its reader is destroyed. */
 const uint8_t *coakka_v2_owned_frame_data(
     const coakka_v2_owned_frame_t *frame);
 size_t coakka_v2_owned_frame_size(const coakka_v2_owned_frame_t *frame);
@@ -406,22 +416,37 @@ void coakka_v2_owned_frame_release(coakka_v2_owned_frame_t *frame);
  * framed state. NULL is a no-op. No read/release may be active. */
 void coakka_v2_request_reader_destroy(coakka_v2_request_reader_t *reader);
 
-/** Reads immutable runtime build and feature information. */
+/**
+ * Reads immutable runtime build and feature information.
+ *
+ * This getter, get_core_info, get_capabilities and get_license_status require
+ * a writable output record containing at least its size_t struct_size field.
+ * Before every call, set struct_size to the actual allocated byte count.
+ * Zero selects the current complete record and requires that much storage.
+ * Success reports the current record size in struct_size; that returned size
+ * does not enlarge the caller's allocation. Only complete fitting fields are
+ * written, and bytes beyond the current record remain untouched. NULL returns
+ * INVALID_ARG. Returned metadata strings are borrowed process-image storage.
+ */
 coakka_v2_status_t coakka_v2_runtime_get_info(coakka_v2_runtime_info_t *out_info);
 
 /**
  * Returns one coherent immutable core/build/distribution metadata view.
  * Nested blocks are populated only when each complete block fits struct_size.
+ * The caller-size and returned-size law is the same as runtime_get_info; no
+ * initialization of a skipped nested block is performed.
  */
 coakka_v2_status_t coakka_v2_runtime_get_core_info(
     coakka_v2_runtime_core_info_t *out_info);
 
-/** Reads compiled, entitled, and effective runtime capability truth. */
+/** Reads compiled, entitled, and effective runtime capability truth.
+ * Uses the caller-size/returned-size law documented by runtime_get_info. */
 coakka_v2_status_t coakka_v2_runtime_get_capabilities(
     coakka_v2_runtime_capability_snapshot_t *out_capabilities
 );
 
-/** Reads non-secret license status; Community builds report NOT_REQUIRED. */
+/** Reads non-secret license status; Community builds report NOT_REQUIRED.
+ * Uses the caller-size/returned-size law documented by runtime_get_info. */
 coakka_v2_status_t coakka_v2_runtime_get_license_status(
     coakka_v2_runtime_license_snapshot_t *out_license
 );
@@ -527,7 +552,8 @@ coakka_v2_status_t coakka_v2_runtime_validate_tcp_security_options(
  * The first call may occur in CREATED. A strictly later generation of the same
  * active TLS/mTLS mode may be applied in STARTED. GRACEFUL keeps established
  * sessions on their captured generation; DRAIN_EXISTING_CONNECTIONS marks old
- * sessions for bounded retirement. STOPPED returns COAKKA_V2_ERR_BAD_STATE.
+ * sessions for bounded retirement. Once stop has sealed admission, including
+ * while callbacks are joining, valid applies return COAKKA_V2_ERR_BAD_STATE.
  * Any rejected apply leaves the published config and identity unchanged.
  */
 coakka_v2_status_t coakka_v2_runtime_apply_tcp_security_options(
@@ -736,7 +762,7 @@ coakka_v2_status_t coakka_v2_runtime_start(coakka_v2_runtime_t *rt);
  * Cancels pending output before joining producers and writers, then closes
  * runtime-owned terminal write fds. Pending/unread frames are not guaranteed
  * delivery during cancellation. Serialize lifecycle calls; this is not a
- * deadline guarantee for every transport/backend. Returns BAD_STATE unless
+ * deadline guarantee for every transport. Returns BAD_STATE unless
  * started, INVALID_ARG for NULL, or OK after shutdown completes.
  */
 coakka_v2_status_t coakka_v2_runtime_stop(coakka_v2_runtime_t *rt);
