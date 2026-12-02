@@ -1,13 +1,16 @@
 # Go Release Notes
 
-## 3.3.1 candidate
+## 3.3.1
 
-Adopts Core 3.3, build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1,
-with all five full-feature native images including TLS/mTLS, File Lane and
-Stream Lane. Linux profiles require glibc2.36. The Go API, Core-owned defaults
-and request processing remain unchanged. Lane creation pins nested security
-records through the synchronous cgo call, including native refusal.
-Qualification and publication remain separate gates.
+Go module `github.com/phuong-tran/coakka-runtime-go/v3` at tag `v3.3.1`
+adopts Core 3.3, build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1.
+All five native images include TCP TLS/mTLS, File Lane and Stream Lane.
+Linux ARM64 and x64 require glibc 2.36. The Go API and Core's accepted
+defaults carry forward from 3.2.1.
+
+Go keeps the security configuration pinned while Core creates an ordinary or
+owned File Lane or Stream Lane. Both successful creation and a Core refusal
+return through the Go API when the caller supplies TLS or mTLS settings.
 
 ## 3.2.1
 
