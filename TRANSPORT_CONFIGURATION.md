@@ -158,4 +158,4 @@ toolchain and operating system requirements. Use
 [common troubleshooting](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/operations/troubleshooting.md)
 for loader, OS/CPU, dependency, certificate, Gatekeeper, Authenticode, digest,
 and signing status. Publisher signing is currently absent.
-Contact `gabrielgun1983@gmail.com` or use the public issue tracker.
+Contact `support@coakka.io` or use the public issue tracker.

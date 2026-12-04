@@ -1,10 +1,10 @@
-# Consuming CoAkka Runtime Go 3.3.1
+# Consuming CoAkka Runtime Go 3.3.2
 
 From your application's module directory, install or upgrade the connector and
 check the module version selected by Go.
 
 ```sh
-go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1
+go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.2
 go list -m github.com/phuong-tran/coakka-runtime-go/v3
 ```
 
