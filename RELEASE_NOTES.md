@@ -1,5 +1,10 @@
 # Go Release Notes
 
+## 3.3.2
+
+Refreshes the Go package README and release guidance. The bundled Core 3.3
+build remains `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1. The application-facing API and five native images are unchanged.
+
 ## 3.3.1
 
 Go module `github.com/phuong-tran/coakka-runtime-go/v3` at tag `v3.3.1`
