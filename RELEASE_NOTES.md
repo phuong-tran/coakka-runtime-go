@@ -1,5 +1,9 @@
 # Go Release Notes
 
+## 3.4.1
+
+Includes Core 3.4 build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1, with the existing connector API and five native targets.
+
 ## 3.3.2
 
 Refreshes the Go package README and release guidance. The bundled Core 3.3

@@ -10,6 +10,6 @@ var packagedRuntimeImage string
 
 func init() {
 	bundledRuntimeAsset = runtimeAsset{
-		image: packagedRuntimeImage, sha256: "e54ec1ace0c74a2d82f1f58b9dac8f5213955236d1029e48d5df28a0b74e7021", name: "libcoakka_runtime_v2.dylib",
+		image: packagedRuntimeImage, sha256: "dfdbc6a5998eee07be2f6c1e4cdfda386f2afbf8f476a2aef984537520322764", name: "libcoakka_runtime_v2.dylib",
 	}
 }

@@ -4,20 +4,26 @@
 
 **Your work. Your language. Connected.**
 
-Register application handlers in Go and call them by target name across
-languages, processes and hosts using CoAkka Runtime.
+CoAkka Runtime connects named application handlers across languages and
+processes for requests, replies and events. Register a handler or call a service from Go.
 
-[CoAkka Portal](https://coakka.io)
+[CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
+
+[CoAkka HTTP Runtime](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime) serves frontends and HTTP APIs and makes outbound HTTP calls.
+[CoAkka Logger](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-logger/README.md) provides bounded application logging with explicit acceptance and delivery outcomes.
 
 - Technical support at [support@coakka.io](mailto:support@coakka.io)
 - General inquiries at [contact@coakka.io](mailto:contact@coakka.io)
+
+> Private 3.4.1 candidate. Use the local candidate archive for verification.
+> The registry and Git tag commands illustrate installation after publication.
 
 ## Contents
 
 - [Overview](#overview)
 - [Install and quickstart](#install-and-quickstart)
 - [Compatibility and versions](#compatibility-and-versions)
-  - [Version 3.3.2](#version-332)
+  - [Version 3.4.1](#version-341)
 - [Upgrade or migrate](#upgrade-or-migrate)
 - [Features and guides](#features-and-guides)
   - [Connection strategy](#connection-strategy)
@@ -98,16 +104,16 @@ With cgo enabled and a target C11 compiler available, run these commands in
 the directory containing your application's `go.mod`.
 
 ```sh
-go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.2
+go get github.com/phuong-tran/coakka-runtime-go/v3@v3.4.1
 go list -m github.com/phuong-tran/coakka-runtime-go/v3
 ```
 
-The selected module version is `v3.3.2`. Import the module with the `/v3`
+The selected module version is `v3.4.1`. Import the module with the `/v3`
 suffix. To run the bundled first request and verify shutdown, use the tagged
 checkout.
 
 ```sh
-git clone --branch v3.3.2 --depth 1 https://github.com/phuong-tran/coakka-runtime-go.git
+git clone --branch v3.4.1 --depth 1 https://github.com/phuong-tran/coakka-runtime-go.git
 cd coakka-runtime-go
 go run ./examples/first-run
 ```
@@ -120,9 +126,9 @@ The example prints `accepted-hello` and closes the runtime host.
 Connector versions use `MAJOR.MINOR.REVISION`. The first two numbers identify
 the Core generation and the last number identifies the connector revision.
 
-## Version `3.3.2`
+## Version `3.4.1`
 
-`3.3.2` is revision 2 on Core 3.3 build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1.
+`3.4.1` is revision 1 on Core 3.4 build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1.
 The release refreshes the package documentation and keeps the same native SDK.
 
 Build with cgo enabled and a C11 compiler for the target. The module has no

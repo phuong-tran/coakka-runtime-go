@@ -1,16 +1,19 @@
-# Consuming CoAkka Runtime Go 3.3.2
+# Consuming CoAkka Runtime Go 3.4.1
+
+> Private 3.4.1 candidate. Use the local candidate archive for verification.
+> The registry and Git tag commands illustrate installation after publication.
 
 From your application's module directory, install or upgrade the connector and
 check the module version selected by Go.
 
 ```sh
-go get github.com/phuong-tran/coakka-runtime-go/v3@v3.3.2
+go get github.com/phuong-tran/coakka-runtime-go/v3@v3.4.1
 go list -m github.com/phuong-tran/coakka-runtime-go/v3
 ```
 
 Import `github.com/phuong-tran/coakka-runtime-go/v3`. The Go toolchain embeds
-one Core 3.3 image for the selected `GOOS/GOARCH`. This module includes Core
-build `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1.
+one Core 3.4 image for the selected `GOOS/GOARCH`. This module includes Core
+build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1.
 
 Build with `CGO_ENABLED=1` and a C11 compiler for the target. Use Go 1.22.12
 or newer on macOS 13 ARM64, Linux ARM64 or x64 with glibc 2.36, and Windows
