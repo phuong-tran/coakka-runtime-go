@@ -15,9 +15,6 @@ processes for requests, replies and events. Register a handler or call a service
 - Technical support at [support@coakka.io](mailto:support@coakka.io)
 - General inquiries at [contact@coakka.io](mailto:contact@coakka.io)
 
-> Private 3.4.1 candidate. Use the local candidate archive for verification.
-> The registry and Git tag commands illustrate installation after publication.
-
 ## Contents
 
 - [Overview](#overview)
@@ -129,7 +126,8 @@ the Core generation and the last number identifies the connector revision.
 ## Version `3.4.1`
 
 `3.4.1` is revision 1 on Core 3.4 build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1.
-The release refreshes the package documentation and keeps the same native SDK.
+Core 3.4 preserves the original request deadline across eligible failover
+and isolates late replies to the expired stream on multiplexed TCP.
 
 Build with cgo enabled and a C11 compiler for the target. The module has no
 external Go dependencies and embeds the native image for the target.
@@ -145,7 +143,7 @@ external Go dependencies and embeds the native image for the target.
 
 ## Upgrade or migrate
 
-Run the same `go get` command to upgrade from v3.3.1. Keep the module and
+Run the same `go get` command to upgrade from v3.3.1 or v3.3.2. Keep the module and
 import path `github.com/phuong-tran/coakka-runtime-go/v3`, then review the
 updates to `go.mod` and `go.sum`.
 

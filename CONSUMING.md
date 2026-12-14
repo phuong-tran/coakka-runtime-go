@@ -1,8 +1,5 @@
 # Consuming CoAkka Runtime Go 3.4.1
 
-> Private 3.4.1 candidate. Use the local candidate archive for verification.
-> The registry and Git tag commands illustrate installation after publication.
-
 From your application's module directory, install or upgrade the connector and
 check the module version selected by Go.
 

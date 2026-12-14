@@ -31,7 +31,8 @@ func TestReadmeUsesPublicFileLaneContract(t *testing.T) {
 			t.Fatal(err)
 		}
 		parts := strings.Split(strings.TrimPrefix(parsed.Path, "/"), "/")
-		if len(parts) < 2 || !allowed[parts[1]] {
+		// Git clone commands use the same public repository with a .git suffix.
+		if len(parts) < 2 || !allowed[strings.TrimSuffix(parts[1], ".git")] {
 			t.Fatalf("README links outside public product repositories: %s", link)
 		}
 	}

@@ -1,8 +1,5 @@
 # Verify CoAkka Runtime Go 3.4.1
 
-> Private 3.4.1 candidate. Use the local candidate archive for verification.
-> The registry and Git tag commands illustrate installation after publication.
-
 The Git tag `v3.4.1` identifies version 3.4.1 of the Go module
 `github.com/phuong-tran/coakka-runtime-go/v3`. It includes Core 3.4,
 build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1.

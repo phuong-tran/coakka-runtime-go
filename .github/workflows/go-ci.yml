@@ -54,7 +54,9 @@ jobs:
           for name in ("README.md", "CONSUMING.md", "doc.go", "packaging.go"):
               text = Path(name).read_text(encoding="utf-8")
               for line_no, line in enumerate(text.splitlines(), 1):
-                  if any(ord(ch) > 127 for ch in line):
+                  # The shared README format uses a middle dot between links.
+                  checked = line.replace("\u00b7", "") if name == "README.md" else line
+                  if not checked.isascii():
                       print(f"{name}:{line_no}: non-ASCII public doc text")
                       failed = True
           raise SystemExit(1 if failed else 0)

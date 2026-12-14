@@ -2,7 +2,10 @@
 
 ## 3.4.1
 
-Includes Core 3.4 build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1, with the existing connector API and five native targets.
+Adopts Core 3.4 build `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1, across
+the five native targets. Core keeps the original deadline across eligible
+failover and isolates late replies to the expired stream on multiplexed TCP.
+The Go module path and application-facing API stay compatible.
 
 ## 3.3.2
 
